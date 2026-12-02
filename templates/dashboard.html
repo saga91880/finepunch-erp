@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load erp %}
+{% block content %}
+<div class="top"><div><h1>Today on the shop floor</h1><p>{% now "l, j F Y" %}</p></div>
+<div class="acts"><a class="btn pri" href="{% url 'quote_new' %}">New quote</a><a class="btn" href="{% url 'order_new' %}">New order</a></div></div>
+<div class="kpis">
+ <div class="kpi"><b>{{ open_quote_count }}</b><span>Open quotes, {{ open_quote_value|inr }}</span></div>
+ <div class="kpi"><b>{{ active_count }}</b><span>Job cards in production</span></div>
+ <div class="kpi {% if late %}bad{% endif %}"><b>{{ late|length }}</b><span>Jobs past due date</span></div>
+ <div class="kpi {% if low %}bad{% endif %}"><b>{{ low|length }}</b><span>Materials at reorder level</span></div>
+ <div class="kpi"><b>{{ receivables|inr }}</b><span>Receivables, {{ unpaid_count }} invoices</span></div>
+ <div class="kpi"><b>{{ month_sales|inr }}</b><span>Invoiced this month</span></div>
+</div>
+<div class="grid2">
+<section><h2>Jobs by stage</h2><div class="bars">{% for s in stages %}<div class="row"><span>{{ s.label }}</span><div class="tr"><div class="fl" style="width:{{ s.pct }}%"></div></div><span class="n">{{ s.n }}</span></div>{% endfor %}</div></section>
+<section><h2>Needs attention</h2>
+{% if late or low or overdue %}<table class="stack"><thead><tr><th>Item</th><th>Detail</th><th></th></tr></thead><tbody>
+{% for j in late %}<tr><td>{{ j.number }} late</td><td>{{ j.order_item.description }} · {{ j.stage_label }} · due {{ j.due_date|date:"j M" }}</td><td class="n"><a href="{% url 'job_detail' j.pk %}">Open</a></td></tr>{% endfor %}
+{% for m in low %}<tr><td>Reorder {{ m }}</td><td>{{ m.stock_kg }} kg left, reorder at {{ m.reorder_level_kg }} kg</td><td class="n"><a href="{% url 'stock_move' m.pk 'receipt' %}">Receive</a></td></tr>{% endfor %}
+{% for i in overdue %}<tr><td>{{ i.number }} overdue</td><td>{{ i.customer }} · {{ i.total|inr }}</td><td class="n"><a href="{{ i.get_absolute_url }}">Open</a></td></tr>{% endfor %}
+</tbody></table>{% else %}<div class="empty">Nothing late, nothing short.</div>{% endif %}
+</section></div>
+{% endblock %}

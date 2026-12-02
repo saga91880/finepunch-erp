@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}{% if quote %}{{ quote.number }}{% else %}New quote{% endif %}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{% if quote %}Quote {{ quote.number }}{% else %}New quote{% endif %}</h1>
+<p>Unit price = (blank weight × material rate + process charges) × (1 + margin). Rates are set under Inventory and Settings.</p></div>
+{% if quote and quote.status != 'won' and quote.status != 'lost' %}<form method="post" action="{% url 'quote_win' quote.pk %}" class="acts">{% csrf_token %}<button class="btn">Mark won → create order</button></form>{% endif %}
+{% if quote.order %}<a class="btn" href="{{ quote.order.get_absolute_url }}">Order {{ quote.order.number }}</a>{% endif %}</div>
+<form method="post" class="form" id="qf">{% csrf_token %}{{ form.non_field_errors }}
+<div class="fg">{% for f in form %}{% include "_field.html" with f=f %}{% endfor %}</div>
+<h2>Parts</h2>
+{{ formset.management_form }}{{ formset.non_form_errors }}
+<div id="lines">{% for lf in formset %}{% include "sales/_quote_line.html" %}{% endfor %}</div>
+<template id="tpl">{% with lf=formset.empty_form %}{% include "sales/_quote_line.html" %}{% endwith %}</template>
+<button type="button" class="btn" id="add">Add part</button>
+<div class="mfoot"><span>Quote total <span class="tot" id="qt">{{ quote.total|inr }}</span> <span class="mute">+ GST</span></span>
+<div class="acts"><a class="btn" href="{% url 'quote_list' %}">Back</a><button class="btn pri">Save quote</button></div></div>
+</form>
+{% endblock %}
+{% block scripts %}
+{{ costing|json_script:"costing" }}
+<script>
+{
+const C=JSON.parse(document.getElementById('costing').textContent);
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const rate=(g,t)=>{const m=C.materials.find(x=>x.g===g&&x.t===num(t));return m?m.r:(C.defaultRate[g]||70)};
+function calc(el){
+  const v=k=>el.querySelector(`[name$="-${k}"]`)?.value;
+  if(el.querySelector('[name$="-DELETE"]')?.checked){el.querySelector('[data-calc]').innerHTML='<div>Removed on save</div>';return 0}
+  const g=v('grade'),t=num(v('thickness_mm')),L=num(v('length_mm')),W=num(v('width_mm')),q=num(v('quantity')),b=num(v('bends')),mg=num(v('margin_pct'));
+  const w=L*W*t*(C.density[g]||7.85)/1e6,mat=w*rate(g,t),area=L*W/1e6*2;let pr=0;
+  el.querySelectorAll('input[type=checkbox][name$="-processes"]:checked').forEach(c=>{const p=C.processes[c.value];if(!p)return;
+    pr+=p.rate*({bend:b,sqm:area,kg:w}[p.unit]??1)});
+  const unit=Math.round((mat+pr)*(1+mg/100)*100)/100,tot=unit*q;
+  el.querySelector('[data-calc]').innerHTML=`<div>Blank weight<b>${w.toFixed(2)} kg</b></div><div>Material / pc<b>${fmt(mat)}</b></div><div>Process / pc<b>${fmt(pr)}</b></div><div class="big">Unit price<b>${fmt(unit)}</b></div><div>Line total<b>${fmt(tot)}</b></div>`;
+  return tot}
+const all=()=>{let s=0;document.querySelectorAll('#lines [data-line]').forEach(l=>s+=calc(l));document.getElementById('qt').textContent=fmt(s)};
+document.getElementById('lines').addEventListener('input',all);document.getElementById('lines').addEventListener('change',all);
+document.getElementById('add').addEventListener('click',()=>{const tf=document.querySelector('[name="lines-TOTAL_FORMS"]');const i=+tf.value;
+  const html=document.getElementById('tpl').innerHTML.replaceAll('__prefix__',i);document.getElementById('lines').insertAdjacentHTML('beforeend',html);tf.value=i+1;all()});
+all();
+}
+</script>
+{% endblock %}

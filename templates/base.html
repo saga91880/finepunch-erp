@@ -1,0 +1,39 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Fine Punch ERP{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app">
+<nav class="side">
+  <a class="brand" href="{% url 'dashboard' %}">Fine Punch ERP<small>{{ company.name }}</small></a>
+  {% with u=request.resolver_match.url_name %}
+  <a class="nv {% if u == 'dashboard' %}on{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+  <a class="nv {% if u|slice:':5' == 'quote' %}on{% endif %}" href="{% url 'quote_list' %}">Enquiries &amp; quotes</a>
+  <a class="nv {% if u|slice:':5' == 'order' %}on{% endif %}" href="{% url 'order_list' %}">Sales orders</a>
+  <a class="nv {% if u == 'board' or u == 'job_detail' %}on{% endif %}" href="{% url 'board' %}">Production</a>
+  <a class="nv {% if u|slice:':5' == 'stock' or u|slice:':8' == 'material' %}on{% endif %}" href="{% url 'stock_list' %}">Inventory</a>
+  <a class="nv {% if u|slice:':7' == 'invoice' %}on{% endif %}" href="{% url 'invoice_list' %}">Dispatch &amp; invoices</a>
+  <a class="nv {% if u|slice:':8' == 'customer' %}on{% endif %}" href="{% url 'customer_list' %}">Customers</a>
+  {% endwith %}
+  <div class="foot">{{ user.get_username }}{% if user.is_staff %} · <a href="{% url 'admin:index' %}" style="color:#fff">Settings</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form></div>
+</nav>
+<main>
+{% if messages %}<ul class="msgs">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</div>
+{% else %}{% block anon %}{% endblock %}{% endif %}
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

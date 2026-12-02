@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}{{ inv.number }}{% endblock %}
+{% block content %}
+<div class="top noprint"><div><h1>Invoice {{ inv.number }} <span class="tag {{ inv.status|status_class }}">{{ inv.status }}</span></h1>{% if inv.paid_on %}<p>Paid {{ inv.paid_on|date:"j M Y" }} {{ inv.payment_ref }}</p>{% endif %}</div>
+<div class="acts"><button class="btn" onclick="window.print()">Print</button>
+{% if not inv.paid_on %}<form method="post" action="{% url 'invoice_paid' inv.pk %}" class="acts">{% csrf_token %}<input name="payment_ref" placeholder="UTR / cheque no." aria-label="Payment reference"><button class="btn pri">Mark paid</button></form>{% endif %}</div></div>
+<div class="inv">
+<div class="hd"><div><h2>Tax invoice</h2><b>{{ company.name }}</b><br>{{ company.address|linebreaksbr }}<br>{{ company.state }}<br>GSTIN {{ company.gstin|default:"not set" }}</div>
+<div><b>Bill to</b><br>{{ inv.customer.name }}<br>{{ inv.customer.address|linebreaksbr }}{% if inv.customer.address %}<br>{% endif %}{{ inv.customer.city }} {{ inv.customer.state }}<br>GSTIN {{ inv.customer.gstin|default:"—" }}</div>
+<div>Invoice no. <b>{{ inv.number }}</b><br>Date {{ inv.date|date:"d-m-Y" }}<br>Due {{ inv.due_date|date:"d-m-Y" }}<br>Place of supply {{ inv.place_of_supply }}<br>DC {{ inv.dc_number }}<br>Vehicle {{ inv.vehicle_number|default:"—" }}<br>E-way bill {{ inv.eway_bill|default:"—" }}<br>Customer PO {{ inv.order.po_number|default:"—" }}</div></div>
+<table><thead><tr><th>#</th><th>Description</th><th>HSN</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>
+{% for it in inv.items.all %}<tr><td>{{ forloop.counter }}</td><td>{{ it.description }}</td><td>{{ it.hsn }}</td><td class="n">{{ it.quantity }}</td><td class="n">{{ it.rate|inr:2 }}</td><td class="n">{{ it.amount|inr:2 }}</td></tr>{% endfor %}
+<tr><td colspan="5" class="n">Taxable value</td><td class="n">{{ inv.taxable|inr:2 }}</td></tr>
+{% if inv.is_interstate %}<tr><td colspan="5" class="n">IGST {{ company.gst_rate.normalize }}%</td><td class="n">{{ inv.igst|inr:2 }}</td></tr>
+{% else %}<tr><td colspan="5" class="n">CGST</td><td class="n">{{ inv.cgst|inr:2 }}</td></tr><tr><td colspan="5" class="n">SGST</td><td class="n">{{ inv.sgst|inr:2 }}</td></tr>{% endif %}
+<tr><td colspan="5" class="n">Round off</td><td class="n">{{ inv.round_off|inr:2 }}</td></tr>
+<tr><td colspan="5" class="n"><b>Total</b></td><td class="n"><b>{{ inv.total|inr:2 }}</b></td></tr></tbody></table>
+{% if company.bank_details %}<p><b>Bank details</b><br>{{ company.bank_details|linebreaksbr }}</p>{% endif %}
+<p class="mute">For {{ company.name }} · Authorised signatory</p>
+</div>
+{% endblock %}

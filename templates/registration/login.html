@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Fine Punch ERP{% endblock %}
+{% block anon %}
+<form method="post" class="login form">{% csrf_token %}
+<h1>Fine Punch ERP</h1><p class="mute">Sign in with your staff account.</p>
+{% if form.errors %}<p class="errorlist">Username or password didn't match.</p>{% endif %}
+<div class="fg" style="grid-template-columns:1fr">{% include "_field.html" with f=form.username %}{% include "_field.html" with f=form.password %}</div>
+<input type="hidden" name="next" value="{{ next }}"><button class="btn pri">Sign in</button>
+</form>
+{% endblock %}

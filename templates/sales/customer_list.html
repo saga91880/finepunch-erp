@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Customers</h1><p>Billing details and GST state used on quotes and invoices.</p></div>
+<div class="acts"><a class="btn pri" href="{% url 'customer_new' %}">Add customer</a></div></div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Search name, city or GSTIN"><button class="btn">Search</button></form>
+{% if customers %}<div class="scroll"><table class="stack"><thead><tr><th>Customer</th><th>Contact</th><th>GSTIN</th><th>State</th><th class="n">Terms</th><th></th></tr></thead><tbody>
+{% for c in customers %}<tr><td><b>{{ c.name }}</b><br><span class="mute">{{ c.city }}</span></td><td>{{ c.contact_person }}<br><span class="mute">{{ c.phone }} {{ c.email }}</span></td><td>{{ c.gstin|default:"—" }}</td><td>{{ c.state }}</td><td class="n">{{ c.payment_terms_days }} days</td>
+<td><div class="acts"><a class="btn sm" href="{% url 'customer_edit' c.pk %}">Edit</a><a class="btn sm" href="{% url 'quote_new' %}?customer={{ c.pk }}">Quote</a></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No customers yet.</div>{% endif %}
+{% endblock %}

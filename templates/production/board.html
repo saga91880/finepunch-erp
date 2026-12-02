@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Production board{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Production board</h1><p>Each job card follows its route. Assign a machine, then mark the stage done.</p></div></div>
+<div class="board">{% for c in columns %}<div class="col"><h3><span>{{ c.label }}</span><span class="mute">{{ c.jobs|length }}</span></h3>
+{% for j in c.jobs %}<div class="job"><a href="{% url 'job_detail' j.pk %}"><b>{{ j.number }}</b></a>{% if j.is_late %} <span class="tag bad">Overdue</span>{% endif %}
+<div>{{ j.order_item.description }}</div>
+<div class="mute">{{ j.order_item.quantity }} pcs · {{ j.order_item.grade }} {{ j.order_item.thickness_mm.normalize }} mm · {{ j.order_item.order.customer }}</div>
+<div class="route">{% for s in j.route_steps %}<i class="{{ s.state }}">{{ s.label }}</i>{% endfor %}</div>
+{% if c.code != 'ready' %}
+<form method="post" action="{% url 'job_action' j.pk 'assign' %}">{% csrf_token %}
+<select name="machine" onchange="this.form.submit()" aria-label="Machine for {{ j.number }}"><option value="">Assign machine…</option>{% for m in c.machines %}<option value="{{ m.pk }}" {% if j.machine_id == m.pk %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></form>{% endif %}
+<div class="mute">Due {{ j.due_date|date:"j M" }}{% if j.qc_rejects %} · {{ j.qc_rejects }} QC reject(s){% endif %}</div>
+<div class="acts" style="margin-top:6px">
+{% if c.code != 'ready' %}<form method="post" action="{% url 'job_action' j.pk 'advance' %}">{% csrf_token %}<button class="btn sm pri">{% if c.code == 'qc' %}QC pass{% else %}Done → next{% endif %}</button></form>{% endif %}
+{% if c.code == 'qc' %}<form method="post" action="{% url 'job_action' j.pk 'reject' %}">{% csrf_token %}<button class="btn sm dz">QC reject</button></form>{% endif %}
+{% if c.code == 'ready' %}<a class="btn sm" href="{{ j.order_item.order.get_absolute_url }}">Order {{ j.order_item.order.number }}</a>{% endif %}
+</div></div>{% endfor %}</div>{% endfor %}</div>
+{% endblock %}

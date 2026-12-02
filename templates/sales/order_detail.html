@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}{{ order.number }}{% endblock %}
+{% block content %}
+{% with st=order.status %}
+<div class="top"><div><h1>Order {{ order.number }} <span class="tag {{ st|status_class }}">{{ st }}</span></h1>
+<p>{{ order.customer }} · PO {{ order.po_number|default:"—" }} · ordered {{ order.order_date|date:"j M Y" }} · due {{ order.due_date|date:"j M Y" }}{% if order.quote %} · from <a href="{{ order.quote.get_absolute_url }}">{{ order.quote.number }}</a>{% endif %}</p></div>
+<div class="acts">
+{% if st == 'Open' %}<a class="btn" href="{% url 'order_edit' order.pk %}">Edit</a>
+<form method="post" action="{% url 'order_release' order.pk %}">{% csrf_token %}<button class="btn pri">Release to production</button></form>{% endif %}
+{% if st == 'Ready to dispatch' %}<a class="btn pri" href="{% url 'order_dispatch' order.pk %}">Dispatch &amp; invoice</a>{% endif %}
+{% if order.invoice %}<a class="btn" href="{{ order.invoice.get_absolute_url }}">Invoice {{ order.invoice.number }}</a>{% endif %}
+</div></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Material</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th><th>Job card</th></tr></thead><tbody>
+{% for i in order.items.all %}<tr><td><b>{{ i.description }}</b>{% if i.drawing_no %}<br><span class="mute">Dwg {{ i.drawing_no }}</span>{% endif %}<br><span class="mute">{% for p in i.processes.all %}{{ p }}{% if not forloop.last %} · {% endif %}{% endfor %}</span></td>
+<td>{{ i.get_grade_display }} {{ i.thickness_mm.normalize }} mm<br><span class="mute">{{ i.blank_weight_kg }} kg/pc</span></td><td class="n">{{ i.quantity }}</td><td class="n">{{ i.rate|inr:2 }}</td><td class="n">{{ i.amount|inr:2 }}</td>
+<td>{% for j in i.jobs.all %}<a href="{% url 'job_detail' j.pk %}">{{ j.number }}</a> <span class="tag {{ j.stage_label|status_class }}">{{ j.stage_label }}</span>{% empty %}<span class="mute">Not released</span>{% endfor %}</td></tr>{% endfor %}
+<tr><td colspan="4" class="n"><b>Order value (before GST)</b></td><td class="n"><b>{{ order.total|inr:2 }}</b></td><td></td></tr>
+</tbody></table></div>
+{% if order.notes %}<p>{{ order.notes|linebreaksbr }}</p>{% endif %}
+{% endwith %}
+{% endblock %}

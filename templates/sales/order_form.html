@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if order %}{{ order.number }}{% else %}New order{% endif %}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{% if order %}Edit {{ order.number }}{% else %}New sales order{% endif %}</h1><p>Items, rates and the processes each part needs. The processes set the job card route.</p></div></div>
+<form method="post" class="form">{% csrf_token %}{{ form.non_field_errors }}
+<div class="fg">{% for f in form %}{% include "_field.html" with f=f %}{% endfor %}</div>
+<h2>Items</h2>{{ formset.management_form }}{{ formset.non_form_errors }}
+<div id="lines">{% for lf in formset %}<div class="line">{{ lf.id }}<div class="fg">
+{% include "_field.html" with f=lf.description cls="wide" %}{% include "_field.html" with f=lf.drawing_no %}{% include "_field.html" with f=lf.hsn %}
+{% include "_field.html" with f=lf.quantity %}{% include "_field.html" with f=lf.rate %}{% include "_field.html" with f=lf.grade %}
+{% include "_field.html" with f=lf.thickness_mm %}{% include "_field.html" with f=lf.blank_weight_kg %}</div>
+{% include "_field.html" with f=lf.processes cls="wide" %}
+{% if lf.DELETE is not None %}<label class="chk"><span>{{ lf.DELETE }} Remove this item</span></label>{% endif %}</div>{% endfor %}</div>
+<p class="mute">Need more items? Save, then edit again to get another blank row.</p>
+<div class="mfoot"><a class="btn" href="{% if order %}{{ order.get_absolute_url }}{% else %}{% url 'order_list' %}{% endif %}">Cancel</a><button class="btn pri">Save order</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Quotes{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Enquiries &amp; quotes</h1><p>Cost sheet metal parts by weight, process and margin. Won quotes become sales orders.</p></div>
+<div class="acts"><a class="btn pri" href="{% url 'quote_new' %}">New quote</a></div></div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Search number, customer or part">
+<select name="status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+{% if quotes %}<div class="scroll"><table class="stack"><thead><tr><th>Quote</th><th>Customer</th><th>Date</th><th>Parts</th><th class="n">Value</th><th>Status</th><th></th></tr></thead><tbody>
+{% for x in quotes %}<tr><td><a href="{{ x.get_absolute_url }}"><b>{{ x.number }}</b></a></td><td>{{ x.customer }}</td><td>{{ x.date|date:"j M Y" }}</td>
+<td>{% for l in x.lines.all %}{{ l.description }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="n">{{ x.total|inr }}</td>
+<td><span class="tag {{ x.get_status_display|status_class }}">{{ x.get_status_display }}</span></td>
+<td><div class="acts">{% if x.status == 'draft' or x.status == 'sent' %}
+<form method="post" action="{% url 'quote_win' x.pk %}">{% csrf_token %}<button class="btn sm">Won → order</button></form>
+<form method="post" action="{% url 'quote_lose' x.pk %}">{% csrf_token %}<button class="btn sm dz">Lost</button></form>
+{% elif x.order %}<a class="btn sm" href="{{ x.order.get_absolute_url }}">{{ x.order.number }}</a>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No quotes yet. Start with “New quote”.</div>{% endif %}
+{% endblock %}

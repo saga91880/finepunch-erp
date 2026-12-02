@@ -1,0 +1,12 @@
+<div class="line" data-line>
+{{ lf.id }}{{ lf.non_field_errors }}
+<div class="fg">
+{% include "_field.html" with f=lf.description cls="wide" %}
+{% include "_field.html" with f=lf.drawing_no %}{% include "_field.html" with f=lf.grade %}{% include "_field.html" with f=lf.thickness_mm %}
+{% include "_field.html" with f=lf.length_mm %}{% include "_field.html" with f=lf.width_mm %}{% include "_field.html" with f=lf.quantity %}
+{% include "_field.html" with f=lf.bends %}{% include "_field.html" with f=lf.margin_pct %}
+</div>
+{% include "_field.html" with f=lf.processes cls="wide" %}
+<div class="calc" data-calc></div>
+{% if lf.DELETE is not None %}<label class="chk" style="margin-top:8px"><span>{{ lf.DELETE }} Remove this line</span></label>{% endif %}
+</div>

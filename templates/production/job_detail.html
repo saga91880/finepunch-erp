@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ job.number }}{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Job card {{ job.number }} <span class="tag">{{ job.stage_label }}</span></h1>
+<p>{{ job.order_item.description }} · {{ job.order_item.quantity }} pcs · {{ job.order_item.get_grade_display }} {{ job.order_item.thickness_mm.normalize }} mm · order <a href="{{ job.order_item.order.get_absolute_url }}">{{ job.order_item.order.number }}</a> for {{ job.order_item.order.customer }} · due {{ job.due_date|date:"j M Y" }}</p></div>
+<div class="acts noprint"><button class="btn" onclick="window.print()">Print job card</button>
+{% if not job.is_ready %}<form method="post" action="{% url 'job_action' job.pk 'advance' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn pri">Complete {{ job.stage_label }}</button></form>{% endif %}
+{% if job.step > 0 %}<form method="post" action="{% url 'job_action' job.pk 'back' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn">Move back</button></form>{% endif %}</div></div>
+<div class="route" style="font-size:15px">{% for s in job.route_steps %}<i class="{{ s.state }}" style="font-size:14px;padding:4px 10px">{{ s.label }}</i>{% endfor %}</div>
+<h2 style="margin-top:20px">History</h2>
+{% if events %}<table class="stack"><thead><tr><th>When</th><th>Stage</th><th>Action</th><th>Note</th><th>By</th></tr></thead><tbody>
+{% for e in events %}<tr><td>{{ e.at|date:"j M, H:i" }}</td><td>{{ e.get_stage_display }}</td><td>{{ e.get_action_display }}</td><td>{{ e.note }}</td><td>{{ e.user|default:"—" }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<div class="empty">No history yet.</div>{% endif %}
+{% endblock %}

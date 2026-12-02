@@ -1,0 +1,43 @@
+# Render Blueprint: one web service + one managed PostgreSQL database, in Singapore (closest region to Bengaluru).
+# In Render: New > Blueprint > pick this repo. It will ask for the two values marked sync: false.
+databases:
+  - name: finepunch-db
+    databaseName: finepunch
+    user: finepunch
+    region: singapore
+    plan: basic-256mb
+
+services:
+  - type: web
+    name: finepunch-erp
+    runtime: python
+    region: singapore
+    plan: starter
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application --workers 3 --timeout 60
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: "erp.finepunch.in"
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: POSTGRES_DB
+        fromDatabase: {name: finepunch-db, property: database}
+      - key: POSTGRES_USER
+        fromDatabase: {name: finepunch-db, property: user}
+      - key: POSTGRES_PASSWORD
+        fromDatabase: {name: finepunch-db, property: password}
+      - key: POSTGRES_HOST
+        fromDatabase: {name: finepunch-db, property: host}
+      - key: POSTGRES_PORT
+        fromDatabase: {name: finepunch-db, property: port}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load erp %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Inventory</h1><p>Sheet stock by grade and thickness, in kg. Releasing an order issues its material automatically.</p></div>
+<div class="acts"><a class="btn pri" href="{% url 'material_new' %}">Add material</a></div></div>
+{% if materials %}<div class="scroll"><table class="stack"><thead><tr><th>Material</th><th>Sheet size</th><th class="n">In stock</th><th class="n">Reorder at</th><th class="n">Rate</th><th>Status</th><th></th></tr></thead><tbody>
+{% for m in materials %}<tr><td><b>{{ m }}</b><br><span class="mute">{{ m.description }}</span></td><td>{{ m.sheet_size }}</td><td class="n">{{ m.stock_kg }} kg</td><td class="n">{{ m.reorder_level_kg }} kg</td><td class="n">{{ m.rate_per_kg|inr:2 }}/kg</td>
+<td>{% if m.needs_reorder %}<span class="tag bad">Reorder</span>{% else %}<span class="tag ok">OK</span>{% endif %}</td>
+<td><div class="acts"><a class="btn sm" href="{% url 'stock_move' m.pk 'receipt' %}">Receive</a><a class="btn sm" href="{% url 'stock_move' m.pk 'issue' %}">Issue</a><a class="btn sm" href="{% url 'material_edit' m.pk %}">Edit</a></div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No materials yet. Add your sheet stock (MS, GI, SS, aluminium, copper).</div>{% endif %}
+<h2 style="margin-top:28px">Recent movements</h2>
+{% if recent %}<table class="stack"><thead><tr><th>When</th><th>Material</th><th>Type</th><th class="n">Qty</th><th>Reference</th><th>By</th></tr></thead><tbody>
+{% for mv in recent %}<tr><td>{{ mv.at|date:"j M, H:i" }}</td><td>{{ mv.material }}</td><td>{{ mv.get_kind_display }}</td><td class="n">{{ mv.qty_kg }} kg</td><td>{{ mv.reference }}</td><td>{{ mv.user|default:"—" }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<div class="empty">No stock movements yet.</div>{% endif %}
+{% endblock %}
