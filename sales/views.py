@@ -1,4 +1,3 @@
-import json
 from datetime import timedelta
 
 from django.contrib import messages
@@ -19,12 +18,12 @@ from .services import WorkflowError, convert_quote_to_order, release_order
 
 def costing_context():
     """Rates the quote page's live calculator needs (mirrors QuoteLine maths)."""
-    return json.dumps({
+    return {
         "density": {k: float(v) for k, v in DENSITY.items()},
         "defaultRate": {k: float(v) for k, v in DEFAULT_RATE.items()},
         "materials": [{"g": m.grade, "t": float(m.thickness_mm), "r": float(m.rate_per_kg)} for m in Material.objects.all()],
         "processes": {str(p.pk): {"rate": float(p.rate), "unit": p.unit} for p in Process.objects.all()},
-    })
+    }
 
 
 @login_required
